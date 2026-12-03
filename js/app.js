@@ -152,9 +152,9 @@ function scorePlayer(p,c){
  const score=clamp(raw+resourceWaste+ix.reduce((a,x)=>a+x.pen,0),0,100);
  const confidence=clamp(55+(c.m.teamfights?12:0)+(c.m.objectives?8:0)+(p.gold_t?7:0)+(p.xp_t?5:0)+(p.roleInfo?.confidence||0)*.12,45,94);
  const reasons=[]; ix.forEach(x=>reasons.push(x.reason));
- if(farmGap>5) reasons.push([`Фарм ниже ожидания`,`GPM ${farm}; ориентир модели ≈ ${expectedGpm}.`]);
+ if(farmGap>5) reasons.push([`Фарм ниже ожидания`,`GPM ${farm}; ориентир модели ≈ ${Math.round(expectedGpm)}.`]);
  if(damageGap>5) reasons.push([`Низкий Fight Impact`,`${fmt(p.hero_damage)} hero damage — ${dmgShare.toFixed(1)}% командного урона.`]);
- if(kpGap>5) reasons.push([`Низкое участие в убийствах`,`Kill Participation ${kp.toFixed(0)}%; ориентир модели ≈ ${expectedKP}%.`]);
+ if(kpGap>5) reasons.push([`Низкое участие в убийствах`,`Kill Participation ${kp.toFixed(0)}%; ориентир модели ≈ ${Math.round(expectedKP)}%.`]);
  if(errorPenalty>7) reasons.push([`Цена смертей слишком высока`,`${deaths} смертей с повышенным весом поздней игры.`]);
  if(resourceWaste) reasons.push([`Ресурсы не конвертированы в результат`,`Высокий GPM сочетался с низким уроном и слабым давлением на строения.`]);
  if(objectivePenalty>5) reasons.push([`Слабое давление на объекты`,`${fmt(p.tower_damage)} урона по строениям.`]);
@@ -215,7 +215,7 @@ function impactClass(score){ if(score>=75)return "very-high"; if(score>=55)retur
 const RANKS=[['d-','dm'],['d+','dp'],['b-','bm'],['b+','bp'],['a-','am'],['a+','ap'],['s-','sm'],['s+','sp']];
 const RANK_CUTS=[8,15,25,35,45,55,65]; /* пороги score вины (0–100): ≥65 → D-, ≥55 → D+, ≥45 → B-, ≥35 → B+, ≥25 → A-, ≥15 → A+, ≥8 → S-, иначе S+ */
 function rankOf(score){let k=0;while(k<RANK_CUTS.length&&(score||0)>=RANK_CUTS[k])k++;const i=RANKS.length-1-k;return{i,label:RANKS[i][0].toUpperCase(),file:RANKS[i][1]}}
-function rankBadge(score,size,forceSPlus){const r=forceSPlus?RANKS[7].map((v,i)=>v):rankOf(score),z=size||32;return `<img class="rankBadge" src="assets/ranks/${r.file}.png" width="${z}" height="${z}" alt="${r.label}" title="Ранг игры: ${r.label}">`}
+function rankBadge(score,size,forceSPlus){const r=forceSPlus?{i:7,label:RANKS[7][0].toUpperCase(),file:RANKS[7][1]}:rankOf(score),z=size||32;return `<img class="rankBadge" src="assets/ranks/${r.file}.png" width="${z}" height="${z}" alt="${r.label}" title="Ранг игры: ${r.label}">`}
 function isSupRole(p){return /Pos [45]/.test((p&&(p.role||(p.roleInfo&&p.roleInfo.role)))||'')}
 function rankGapText(p,r){if(!r)return 'Для сравнения доступен только основной результат модели.';const a=rankOf(p.score),b=rankOf(r.score);if(a.i===b.i)return `Ближайший по влиянию игрок в том же ранге (${a.label}), поэтому матч нельзя сводить к одному виновному.`;if(b.i-a.i>=2||p.score-r.score>=8)return `Его игра заметно хуже, чем у следующего по влиянию игрока: ранг ${a.label} против ${b.label}.`;return `Разрыв с ближайшим игроком небольшой: ранг ${a.label} против ${b.label}, поэтому матч нельзя сводить к одному виновному.`}
 function verdictText(m,p,r){

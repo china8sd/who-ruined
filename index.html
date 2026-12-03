@@ -4,23 +4,10 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Who Ruined — разбор поражения в Dota 2 по Match ID"><meta name="theme-color" content="#05070b">
 <title>Who Ruined — Dota 2 Match Analyzer</title>
-<link rel="stylesheet" href="css/style.css?v=6.11">
-<link rel="stylesheet" href="css/advanced.css?v=6.14">
-<style id="adCss">
-/* реклама Skin Space × Collectors Cache — стили здесь, чтобы раскладка не зависела от кэша style.css */
-.adSlot{display:none}
-.adNote{display:block;margin-top:6px}
-.adMobile{display:block;margin-top:14px;max-width:480px}
-.adMobile a{display:block;line-height:0;border-radius:12px;overflow:hidden}
-.adMobile img{display:block;width:100%;max-width:480px;height:auto;border:0}
-.adLion iframe{display:block;width:360px;height:490px;max-width:100%;border:0;border-radius:14px}
-@media(min-width:1180px){
- .app>header{display:grid;grid-template-columns:minmax(0,1fr) 360px;grid-template-rows:repeat(7,auto) 1fr;column-gap:28px}
- .app>header>*{grid-column:1}
- .app>header>.adLion{display:block;grid-column:2;grid-row:1/-1;align-self:start;margin-top:6px}
- .app>header>.adMobile{display:none}
-}
-</style>
+<link rel="stylesheet" href="css/style.css?v=7.6">
+<link rel="stylesheet" href="css/advanced.css?v=7.6">
+<link rel="stylesheet" href="css/ui.css?v=7.6">
+<link rel="stylesheet" href="css/postgame.css?v=7.6">
 <style id="rankCss">
 .rankBadge{display:inline-block;vertical-align:middle;flex:none;filter:drop-shadow(0 2px 6px rgba(0,0,0,.55))}
 #culpritName .rankBadge{margin-left:12px;width:40px;height:40px;vertical-align:-8px}
@@ -36,58 +23,72 @@
 <main class="app">
   <div class="topBar"><button id="langBtn" class="langBtn" type="button" aria-label="Language">EN</button></div>
   <header>
-    <div id="adLion" class="adSlot adLion"></div>
     <div class="titleBlock">
-      <img class="bbLogo" src="assets/betboom-logo.png" alt="BetBoom" width="681" height="156">
       <h1 class="titleBanner"><img src="assets/who-ruined-logo.png" alt="Who Ruined?" width="1100" height="170" fetchpriority="high"></h1>
     </div>
     <p class="lead">Разбор поражения по Match ID. Не просто KDA — контекст, ключевые ошибки и влияние каждого игрока.</p>
+    <button id="otherBtn" type="button" class="otherBtn">Другой матч</button>
     <form id="form" class="search">
       <input id="matchId" inputmode="numeric" placeholder="Введи Match ID" required>
       <button>АНАЛИЗИРОВАТЬ</button>
+      <button id="pickCancel" type="button" class="pickCancel" aria-label="Отмена">✕</button>
     </form>
-    <div class="ctaRow"><a class="telegram tgInline" href="https://t.me/chinasd787" target="_blank" rel="noopener noreferrer"><span class="telegramIcon">➤</span> Телеграм автора</a><div class="promoBlock"><a id="betboomBtn" class="betboomBtn" href="https://betboom.ru/link/RWRF7B/" target="_blank" rel="sponsored nofollow noopener noreferrer" aria-label="BetBoom — забрать бонус"><img src="assets/betboom-bonus.svg" alt="Забрать бонус — BetBoom" width="189" height="42"></a><span class="adLabel">Реклама · 18+</span></div></div><div id="adMobile" class="adSlot adMobile"></div><div id="status" class="status" role="status"></div><div id="parseNotice"></div><div id="history" class="history"></div>
+    <a id="secondSite" class="siteBanner" href="https://china8sd.github.io/dota-player-index/" target="_blank" rel="noopener"><img src="assets/dota-player-index-banner-v2.webp" alt="Dota Player Index — проверить профиль" width="700" height="188"><small>наш второй бесплатный сайт</small></a>
+    <div class="ctaRow"><a class="telegram tgInline" href="https://t.me/chinasd787" target="_blank" rel="noopener noreferrer"><span class="telegramIcon">➤</span> Телеграм автора</a></div><div id="status" class="status" role="status"></div><div id="parseNotice"></div><div id="history" class="history"></div>
   </header>
 
-  <section id="result" class="hidden">
-    <div class="verdict">
-      <div class="verdictTop"><div class="eyebrow ruinerEyebrow">РУИНЕР</div><div class="vBtns"><button id="whyRuinerBtn" type="button" class="whyRuinerBtn">ПОЧЕМУ ИМЕННО ОН?</button><button id="factsBtn" type="button" class="whyRuinerBtn factsBtn">ИНТЕРЕСНЫЕ ФАКТЫ</button><button id="deepAnalyticsBtn" type="button" class="whyRuinedBtn deepAnalyticsBtn">ГЛУБОКАЯ АНАЛИТИКА</button><button id="advocateBtn" type="button" class="whyRuinerBtn advBtn">ОПРАВДАТЬ РУИНЕРА</button><button id="draftBtn" type="button" class="whyRuinerBtn draftBtn">ЧЕЙ ДРАФТ ЛУЧШЕ?</button><button id="buildBtn" type="button" class="whyRuinerBtn buildBtn">ОЦЕНКА БИЛДОВ</button></div></div>
-      <div class="verdict-grid">
-        <div>
-          <div class="verdictHero"><img id="culpritHero" src="" alt=""></div><div class="verdictRank"><img id="culpritRank" src="" alt=""><span id="culpritRankText">—</span></div>
+  <section id="result" class="hidden v-board">
+    <div id="viewBoard">
+      <div class="mbHead"><h2 id="boardTitle">Матч</h2><p id="boardSub"></p></div>
+      <div id="scoreboard" class="sbScroll"></div>
+      <button id="moreBtn" type="button" class="moreBtn"><span class="moreMain">Подробнее</span><span class="moreSub">Кто руинер, почему, драфт и билды</span><span class="moreArrow" aria-hidden="true">→</span></button>
+      <div class="winnerPanel" hidden><span id="winnerTeamName"></span><div id="winnerTeam"></div></div>
+    </div>
+    <div id="viewDetail">
+    <div class="dtBar"><button id="backBoard" type="button" class="whyRuinerBtn">← К табло</button></div>
+    <div class="vsWrap">
+      <div class="vsGrid">
+        <article class="vsCard vsCulprit">
+          <div class="eyebrow ruinerEyebrow">РУИНЕР</div>
+          <div class="vsHero"><div class="verdictHero"><img id="culpritHero" src="" alt=""></div><div class="verdictRank"><img id="culpritRank" src="" alt=""><span id="culpritRankText">—</span></div></div>
           <h2 id="culpritName">—</h2>
           <div class="impact"><span class="impactLabel">Влияние на поражение</span><b id="culpritScore" class="impactValue">—</b></div>
           <div id="confidence" class="confidence">Уверенность модели —</div>
-        </div>
-        <div id="summary" class="summary"></div>
-      </div>
-      <div id="awards" class="awards verdictAwards"></div>
-      <div class="nearRuiner" id="nearRuiner"></div>
-    </div>
-
-    <div class="panel wide resultScreen"><div class="resultScreenHead"><div><div class="eyebrow">MATCH REPORT</div><h2>Итоги матча</h2><p id="resultSubtitle">Ключевые игроки и переломные моменты</p></div><div class="btnRow"><button id="shareResult" type="button" class="shareBtn">КОПИРОВАТЬ ИТОГ</button><button id="shareCard" type="button" class="shareBtn alt">СКАЧАТЬ КАРТОЧКУ</button></div></div></div>
-    <div class="panel wide statsPanel"><div class="panel-title">Матч в цифрах</div><div id="matchOverview"></div><div class="statsDivider"><span>Как менялось преимущество по золоту</span></div><div id="goldGraph" class="goldGraph"></div><div class="graphLegend"><span><i class="radDot"></i> Radiant</span><span><i class="direDot"></i> Dire</span><span><i class="deathDot"></i> Смерти руинера</span><small>График строится по доступным временным данным OpenDota.</small></div></div>
-    <div class="panel wide"><div class="panel-title">Сравнение с ожиданиями</div><p class="panelHint">GPM и XPM сопоставляются с контекстным ориентиром модели. Это не абсолютный рейтинг игрока.</p><div id="roleCompare" class="roleCompare"></div></div>
-
-    
-      <div class="panel wide winnerPanel"><div class="panel-title">Победившая команда · <span id="winnerTeamName">—</span></div><div id="winnerTeam"></div></div>
-    <div class="panel wide storyPanel">
-      <div class="panel-title">Как развивалась игра</div>
-      <div id="matchStory"></div>
-    </div>
-
-    <div class="grid">
-      <div class="panel wide">
-        <div class="panel-title">Игроки проигравшей команды</div>
-        <div id="players"></div>
-      </div>
-      <div class="panel">
-        <div class="panel-title">Ключевые эпизоды</div>
-        <div id="events"></div>
+          <div class="vBtns"><button id="whyRuinerBtn" type="button" class="whyRuinerBtn">ПОЧЕМУ ИМЕННО ОН?</button><button id="factsBtn" type="button" class="whyRuinerBtn factsBtn">ИНТЕРЕСНЫЕ ФАКТЫ</button><button id="deepAnalyticsBtn" type="button" class="whyRuinerBtn deepAnalyticsBtn">ГЛУБОКАЯ АНАЛИТИКА</button><button id="advocateBtn" type="button" class="whyRuinerBtn advBtn">ОПРАВДАТЬ РУИНЕРА</button><button id="draftBtn" type="button" class="whyRuinerBtn draftBtn">ЧЕЙ ДРАФТ ЛУЧШЕ?</button><button id="buildBtn" type="button" class="whyRuinerBtn buildBtn">ОЦЕНКА БИЛДОВ</button></div>
+          <div class="nearRuiner" id="nearRuiner"></div>
+        </article>
+        <article class="vsCard vsInfo">
+          <div id="summary" class="summary"></div>
+          <div id="awards" class="awards verdictAwards"></div>
+          
+          
+        </article>
       </div>
     </div>
 
+    <nav class="pgNav" role="tablist" aria-label="Разделы разбора">
+      <button type="button" role="tab" class="on" data-pane="overview">Обзор</button><i>/</i>
+      <button type="button" role="tab" data-pane="compare">Сравнение</button><i>/</i>
+      <button type="button" role="tab" data-pane="players">Разбор игроков</button>
+    </nav>
 
+    <div class="pgPane" id="pane-overview" role="tabpanel">
+      <div class="panel wide resultScreen"><div class="resultScreenHead"><div><div class="eyebrow">MATCH REPORT</div><h2>Итоги матча</h2><p id="resultSubtitle">Ключевые игроки и переломные моменты</p></div><div class="btnRow"><button id="shareResult" type="button" class="shareBtn">Копировать итог</button><button id="shareCard" type="button" class="shareBtn alt">Скачать карточку</button></div></div></div>
+      <div class="panel wide statsPanel"><div class="panel-title">Матч в цифрах</div><div id="matchOverview"></div><div class="statsDivider"><span>Как менялось преимущество по золоту</span></div><div id="goldGraph" class="goldGraph"></div><div class="graphLegend"><span><i class="radDot"></i> Radiant</span><span><i class="direDot"></i> Dire</span><span><i class="deathDot"></i> Смерти руинера</span><small>График строится по доступным временным данным OpenDota.</small></div></div>
+      <div class="panel wide storyPanel"><div class="panel-title">Как развивалась игра</div><div id="matchStory"></div></div>
+    </div>
+
+    <div class="pgPane hidden" id="pane-compare" role="tabpanel">
+      <div class="panel wide"><div class="panel-title">Сравнение с ожиданиями</div><p class="panelHint">GPM и XPM сопоставляются с контекстным ориентиром модели. Это не абсолютный рейтинг игрока.</p><div id="roleCompare" class="roleCompare"></div></div>
+    </div>
+
+    <div class="pgPane hidden" id="pane-players" role="tabpanel">
+      <div class="grid">
+        <div class="panel wide"><div class="panel-title">Игроки проигравшей команды</div><div id="players"></div></div>
+        <div class="panel"><div class="panel-title">Ключевые эпизоды</div><div id="events"></div></div>
+      </div>
+    </div>
+  </div>
   </section>
 </main>
 <div id="whyRuinerModal" class="whyModal hidden" role="dialog" aria-modal="true" aria-labelledby="whyRuinerTitle"><div class="whyModalBackdrop" data-close-why="1"></div><div class="whyModalCard wideCard"><div class="whyModalHead"><h2 id="whyRuinerTitle">Почему именно он?</h2><button id="closeWhyRuiner" type="button" class="closeWhy" aria-label="Закрыть">×</button></div><p class="whyModalIntro">Разбор основан на показателях матча и доступных игровых событиях. Это оценка модели, а не утверждение, что один игрок единолично проиграл матч.</p><div id="whyRuinerContent" class="reasons"></div></div></div>
@@ -105,12 +106,12 @@
     </div></section></div></div>
 <div id="factsModal" class="whyModal hidden" role="dialog" aria-modal="true" aria-labelledby="factsTitle"><div class="whyModalBackdrop" data-close-facts="1"></div><div class="whyModalCard wideCard factsCard"><div class="whyModalHead"><h2 id="factsTitle">Интересные факты</h2><button type="button" class="closeWhy" data-close-facts="1" aria-label="Закрыть">×</button></div><p class="whyModalIntro">Использование способностей и предметов всеми игроками за матч по данным OpenDota.</p><div id="factsBox"></div></div></div>
 <div id="buildModal" class="whyModal hidden" role="dialog" aria-modal="true" aria-labelledby="buildTitle"><div class="whyModalBackdrop" data-close="1"></div><div class="whyModalCard wideCard bvCard"><div class="whyModalHead"><h2 id="buildTitle">Оценка билдов</h2><button type="button" class="closeWhy" data-close="1" aria-label="Закрыть">×</button></div><div id="buildBox"></div></div></div>
-<script src="js/app.js?v=6.14"></script>
-<script src="js/extras.js?v=6.14"></script>
-<script src="js/builds.js?v=6.10"></script>
-<script src="js/why.js?v=6.10"></script>
-<script src="js/ads.js?v=6.10"></script>
-<script src="js/facts.js?v=6.11"></script>
-<script src="js/advanced.js?v=6.14"></script>
+<script src="js/app.js?v=7.6"></script>
+<script src="js/extras.js?v=7.6"></script>
+<script src="js/builds.js?v=7.6"></script>
+<script src="js/why.js?v=7.6"></script>
+<script src="js/facts.js?v=7.6"></script>
+<script src="js/advanced.js?v=7.6"></script>
+<script src="js/scoreboard.js?v=7.6"></script>
 </body>
 </html>

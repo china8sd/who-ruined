@@ -1,0 +1,194 @@
+/* Who Ruined v7.1 — разбор в стиле послематчевого экрана Dota 2.
+   Грузится после ui.css. Два квадрата руинера, вкладки, табло. */
+:root{
+  --pg-bg:#0b1016;--pg-row:#0f161d;--pg-row-alt:#121a22;--pg-line:#1c2631;
+  --pg-text:#d6dde7;--pg-dim:#7d8a9b;--pg-gold:#e2b24a;--pg-rad:#6bb36a;--pg-dire:#d0584f;
+}
+
+/* ---------- Два больших квадрата ---------- */
+html body .vsWrap{margin-bottom:22px}
+html body .vsGrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+html body .vsCard{display:flex;flex-direction:column;min-height:500px;padding:22px;border:1px solid var(--line);border-radius:14px;background:var(--panel);box-shadow:none}
+html body .vsCulprit{border-color:rgba(255,75,82,.38);background:linear-gradient(180deg,rgba(60,14,20,.55),var(--panel) 55%)}
+html body .vsHero{position:relative;margin:14px 0 16px;border-radius:10px;overflow:hidden;background:#05080c}
+html body .vsHero .verdictHero{margin:0;width:100%;height:auto;border:0;border-radius:0;background:none;box-shadow:none}
+html body .vsHero #culpritHero{display:block;width:100%;height:240px;object-fit:cover;object-position:center 20%}
+html body .vsHero .verdictRank{position:absolute;left:10px;bottom:10px;margin:0;padding:4px 9px 4px 6px;border-radius:7px;background:rgba(5,8,12,.82);display:flex;align-items:center;gap:6px;font-size:12px}
+html body .vsHero .verdictRank img{width:22px;height:22px}
+html body .vsCulprit #culpritName{display:flex;align-items:center;flex-wrap:wrap;margin:0;font-size:clamp(26px,3.4vw,38px);line-height:1.1;letter-spacing:-.5px}
+html body .vsCulprit .impact{margin-top:14px}
+html body .vsCulprit .confidence{margin-top:10px}
+html body .vsCulprit .vBtns{margin:18px 0 14px}
+html body .vsCulprit .nearRuiner{margin:0}
+html body .vsInfo .summary{margin:0 0 14px}
+html body .vsInfo .nearRuiner{margin:0 0 16px}
+
+/* кнопки — сетка 2×3 внизу правого квадрата, а не ряд */
+html body .vsCulprit .vBtns{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:6px;overflow:visible;flex-wrap:wrap}
+html body .vsCulprit .vBtns .whyRuinerBtn{width:100%;height:36px;line-height:34px;text-align:left;padding:0 12px;font-size:13px}
+html body .verdictAwards{margin-top:16px}
+
+/* ---------- Вкладки ---------- */
+html body .pgNav{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:6px 0 14px;padding:0 2px;font-size:13px;letter-spacing:.14em;text-transform:uppercase}
+html body .pgNav i{font-style:normal;color:#3b4859}
+html body .pgNav button{padding:8px 0;border:0;border-bottom:2px solid transparent;background:none;color:var(--pg-dim);font:600 13px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;cursor:pointer}
+html body .pgNav button:hover{color:#fff}
+html body .pgNav button.on{color:#fff;border-bottom-color:var(--pg-gold)}
+html body .pgNav button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+html body .pgPane.hidden{display:none}
+
+/* ---------- Табло ---------- */
+html body .sbScroll{overflow-x:auto;border:1px solid var(--pg-line);border-radius:10px;background:var(--pg-bg);scrollbar-width:thin}
+.sb{min-width:1060px;color:var(--pg-text);font-size:13px}
+.sbTeam{display:flex;align-items:center;gap:14px;padding:12px 16px;background:linear-gradient(90deg,rgba(255,255,255,.06),rgba(255,255,255,0));border-top:1px solid var(--pg-line)}
+.sbTeam:first-child{border-top:0}
+.sbTeam .sbSide{width:4px;height:22px;border-radius:2px;background:var(--pg-rad)}
+.sbTeam.dire .sbSide{background:var(--pg-dire)}
+.sbTeamName{font-size:18px;font-weight:700;color:#fff}
+.sbTeamScore{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--pg-dim)}
+.sbTeamScore b{color:var(--pg-gold);font-size:15px;margin-left:4px}
+.sbWinner{margin-left:auto;padding:4px 14px 4px 18px;background:#e9edf3;color:#0b1016;font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;clip-path:polygon(10px 0,100% 0,100% 100%,0 100%)}
+
+.sbHead,.sbRow{display:grid;align-items:center;gap:0 6px;padding:0 12px;
+  grid-template-columns:52px minmax(130px,1fr) 28px 28px 28px 62px 219px 145px 70px 48px 48px 58px 44px}
+.sbHead{height:26px;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--pg-dim);border-bottom:1px solid var(--pg-line)}
+.sbHead span,.sbRow>div{min-width:0}
+.sbHead .c,.sbRow .c{text-align:center}
+.sbHead .gold{color:var(--pg-gold)}
+.sbRow{height:48px;background:var(--pg-row);border-bottom:1px solid var(--pg-line)}
+.sbRow:nth-child(odd){background:var(--pg-row-alt)}
+.sbRow.isRuiner{background:linear-gradient(90deg,rgba(255,75,82,.18),rgba(255,75,82,.04) 60%);box-shadow:inset 3px 0 0 var(--ruin)}
+.sbHero{position:relative;width:42px;height:28px}
+.sbHero img{display:block;width:42px;height:28px;object-fit:cover;border-radius:3px;background:#05080c}
+.sbLvl{position:absolute;right:-4px;bottom:-5px;min-width:18px;height:16px;padding:0 3px;border-radius:8px;background:#05080c;border:1px solid #3a4655;color:#fff;font-size:10px;font-weight:700;line-height:14px;text-align:center}
+.sbName b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;color:#fff}
+.sbName small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;color:var(--pg-dim);text-transform:uppercase;letter-spacing:.06em}
+.sbName .tag{display:inline-block;margin-left:6px;padding:1px 5px;border-radius:4px;font-size:9px;font-weight:700;letter-spacing:.05em;vertical-align:1px}
+.sbName .tag.mvp{background:rgba(226,178,74,.18);color:var(--pg-gold)}
+.sbName .tag.lv{background:rgba(255,255,255,.1);color:#aeb8c6}
+.sbRow .k,.sbRow .d,.sbRow .a{text-align:center;font-weight:600;color:#fff}
+.sbRow .gold{color:var(--pg-gold);font-weight:600}
+.sbRow .gold.c{text-align:center}
+.sbItems,.sbBack{display:flex;gap:3px}
+.sbItem{position:relative;width:34px;height:26px;border-radius:3px;background:#070b10;border:1px solid #1d2733;overflow:hidden;flex:none}
+.sbItem img{display:block;width:100%;height:100%;object-fit:cover}
+.sbItem.neutral{border-color:rgba(226,178,74,.5)}
+.sbScore{display:flex;justify-content:center}
+.sbScore .rankBadge{width:26px;height:26px}
+
+@media (max-width:860px){
+  html body .vsGrid{grid-template-columns:1fr}
+  html body .vsCard{min-height:0}
+  html body .vsHero #culpritHero{height:200px}
+}
+@media (max-width:480px){
+  html body .vsCulprit .vBtns{grid-template-columns:1fr}
+}
+
+/* ============ v7.2: два экрана результата + режим «результат» в шапке ============ */
+html body #result.v-board #viewDetail{display:none}
+html body #result.v-detail #viewBoard{display:none}
+
+/* --- заголовок табло и массивная кнопка «Подробнее» --- */
+html body .mbHead{margin:2px 2px 14px}
+html body .mbHead h2{margin:0;font-size:clamp(22px,3vw,30px);font-weight:700;letter-spacing:-.3px;color:#fff}
+html body .mbHead p{margin:4px 0 0;font-size:14px;color:var(--pg-dim)}
+html body .moreBtn{position:relative;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:2px 14px;width:100%;min-height:84px;margin-top:18px;padding:14px 28px;border:1px solid #ff6a70;border-radius:12px;background:linear-gradient(180deg,#ff5158,#d92c35);color:#fff;font-family:Inter,system-ui,sans-serif;cursor:pointer;box-shadow:0 10px 30px rgba(217,44,53,.35);transition:filter .15s,transform .15s}
+html body .moreBtn:hover{filter:brightness(1.08);transform:translateY(-1px)}
+html body .moreBtn:active{transform:none}
+html body .moreBtn:focus-visible{outline:3px solid #fff;outline-offset:3px}
+html body .moreMain{font-size:clamp(24px,3.4vw,34px);font-weight:800;letter-spacing:-.3px;line-height:1.1}
+html body .moreSub{flex-basis:100%;text-align:center;font-size:14px;font-weight:500;color:rgba(255,255,255,.88)}
+html body .moreArrow{font-size:clamp(24px,3.4vw,34px);font-weight:700;line-height:1}
+html body .dtBar{display:flex;gap:8px;margin:0 0 14px}
+
+/* --- строка руинера на табло: большая красная надпись --- */
+.sbRow.alt{background:var(--pg-row-alt)}
+.sbRuinerWrap{border-bottom:1px solid var(--pg-line);box-shadow:inset 3px 0 0 var(--ruin)}
+.sbRuinerBar{display:flex;align-items:baseline;gap:14px;padding:6px 16px 4px;background:linear-gradient(90deg,rgba(255,75,82,.30),rgba(255,75,82,.06) 70%)}
+.sbRuinerWord{font-size:24px;font-weight:900;letter-spacing:.14em;line-height:1;color:#ff4b52;text-shadow:0 0 18px rgba(255,75,82,.55)}
+.sbRuinerNote{font-size:12px;color:#ffb3b6;opacity:.85}
+.sbRuinerWrap .sbRow.isRuiner{box-shadow:none;border-bottom:0;background:linear-gradient(90deg,rgba(255,75,82,.20),rgba(255,75,82,.05) 65%)}
+.sbRuinerWrap .sbName b{color:#ffd9da}
+
+/* --- награды во втором квадрате: столбиком под причинами --- */
+html body .vsInfo .awards{display:grid;grid-template-columns:1fr;gap:8px;margin:18px 0 0}
+
+/* --- «Другой матч» --- */
+html body .otherBtn,html body .pickCancel{display:none;height:34px;padding:0 14px;border:1px solid var(--line);border-radius:var(--r-md);background:rgba(20,30,48,.8);color:#e6eeff;font:700 13px/1 Inter,system-ui,sans-serif;cursor:pointer}
+html body .otherBtn:hover,html body .pickCancel:hover{border-color:#3a4f75;background:rgba(34,50,78,.95);color:#fff}
+html body .otherBtn:focus-visible,html body .pickCancel:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* ---------- Режим «результат»: шапка — тонкая панель, без строки ввода ---------- */
+html body .app.is-result>header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-bottom:18px;padding-right:56px}
+html body .app.is-result>header>.lead{display:none}
+html body .app.is-result>header>.titleBlock{flex:0 0 auto;width:auto}
+html body .app.is-result h1.titleBanner img{width:150px}
+html body .app.is-result .otherBtn{display:inline-flex;align-items:center}
+html body .app.is-result>header>.ctaRow{margin:0 0 0 auto}
+html body .app.is-result>header>.search{display:none}
+html body .app.is-result>header>.history{display:none}
+html body .app.is-result>header>.status:not(.err):not(.loading){display:none}
+html body .app.is-result>header>#parseNotice{flex-basis:100%}
+
+/* режим выбора другого матча: видно только поле; «Анализировать» — когда есть цифры */
+html body .app.is-result.is-picking .otherBtn{display:none}
+html body .app.is-result.is-picking>header>.search{display:flex;flex:1 1 320px;max-width:460px;margin:0}
+html body .app.is-result.is-picking .pickCancel{display:inline-flex;align-items:center;justify-content:center;width:34px;padding:0}
+html body .app.is-result.is-picking>header>.history{display:flex;flex-basis:100%;margin:0}
+html body .app.is-result.is-picking .search input{height:36px;font-size:14px}
+html body .app.is-result.is-picking .search button{height:36px;padding:0 14px;font-size:13px}
+html body .app.is-result.is-picking .search input:placeholder-shown + button{display:none}
+
+@media (max-width:640px){
+  html body .app.is-result>header{padding-right:0;padding-top:34px}
+  html body .app.is-result>header>.ctaRow{margin-left:0;flex-basis:100%}
+  html body .moreBtn{min-height:76px;padding:12px 18px}
+}
+
+/* --- правки после проверки --- */
+html body .moreBtn{display:grid;grid-template-columns:auto auto;justify-content:center;align-items:center;column-gap:16px;row-gap:2px}
+html body .moreSub{grid-column:1 / -1}
+html body #backBoard{text-transform:none}
+html body #backBoard::first-letter{text-transform:none}
+html body .vsHero #culpritHero{height:300px}
+@media (max-width:860px){html body .vsHero #culpritHero{height:200px}}
+html body .moreMain{grid-row:1;grid-column:1}
+html body .moreArrow{grid-row:1;grid-column:2}
+html body .moreSub{grid-row:2}
+
+/* ---- v7.2.1: компактная «Подробнее» в строке Dire (по центру), большая — только на узких экранах ---- */
+.sbTeam{position:relative}
+.moreMini{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:inline-flex;align-items:center;justify-content:center;gap:10px;height:34px;padding:0 26px;border:1px solid #ff6a70;border-radius:8px;background:linear-gradient(180deg,#ff5158,#d92c35);color:#fff;font:800 15px/1 Inter,system-ui,sans-serif;letter-spacing:-.1px;white-space:nowrap;cursor:pointer;box-shadow:0 4px 16px rgba(217,44,53,.4);transition:filter .15s}
+.moreMini:hover{filter:brightness(1.1)}
+.moreMini:active{filter:brightness(.95)}
+.moreMini:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.moreMini span{font-size:17px;line-height:1}
+@media (min-width:1100px){html body #moreBtn{display:none}}
+@media (max-width:1099px){.moreMini{display:none}}
+
+/* ============ v7.4: подсказка у «Подробнее» + мягкая подсветка кнопок разборов ============ */
+.moreHint{position:absolute;top:50%;left:calc(50% + 100px);transform:translateY(-50%);font-size:13px;font-weight:500;color:#fff;white-space:nowrap;pointer-events:none}
+@media (max-width:1099px){.moreHint{display:none}}
+
+@keyframes btnGlow{
+  0%,100%{box-shadow:0 0 0 1px rgba(var(--g),.14),0 0 8px rgba(var(--g),.10)}
+  50%{box-shadow:0 0 0 1px rgba(var(--g),.40),0 0 16px rgba(var(--g),.28)}
+}
+html body .vsCulprit .vBtns .whyRuinerBtn{
+  --g:90,150,255;
+  position:relative;padding-right:30px;
+  border-color:rgba(var(--g),.55);
+  background:linear-gradient(180deg,rgba(var(--g),.20),rgba(var(--g),.07));
+  color:#eaf1ff;
+  animation:btnGlow 3.4s ease-in-out infinite;
+}
+html body .vsCulprit .vBtns .whyRuinerBtn::after{content:"›";position:absolute;right:12px;top:0;font-size:19px;opacity:.7}
+html body .vsCulprit .vBtns .whyRuinerBtn:nth-child(2){animation-delay:.5s}
+html body .vsCulprit .vBtns .whyRuinerBtn:nth-child(3){animation-delay:1s}
+html body .vsCulprit .vBtns .whyRuinerBtn:nth-child(4){animation-delay:1.5s}
+html body .vsCulprit .vBtns .whyRuinerBtn:nth-child(5){animation-delay:2s}
+html body .vsCulprit .vBtns .whyRuinerBtn:nth-child(6){animation-delay:2.5s}
+html body .vsCulprit .vBtns #whyRuinerBtn{--g:255,75,82;color:#ffd9da}
+html body .vsCulprit .vBtns .deepAnalyticsBtn{--g:226,178,74;color:#ffeab8}
+html body .vsCulprit .vBtns .whyRuinerBtn:hover{background:linear-gradient(180deg,rgba(var(--g),.32),rgba(var(--g),.12));border-color:rgba(var(--g),.85);color:#fff}
