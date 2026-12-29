@@ -22,6 +22,7 @@ const PIPE_CRIM_H=HS(['axe','centaur','bristleback','rattletrap','dawnbreaker','
 /* Solar Crest — всегда этим героям (Omniknight и Vengeful Spirit — только на роли саппорта) */
 const SOLAR_H=HS(['rattletrap','elder_titan','ogre_magi','omniknight','phoenix','treant','tusk','undying','bounty_hunter','hoodwink','mirana','vengeful_spirit','ancient_apparition','chen','crystal_maiden','disruptor','enchantress','grimstroke','lich','oracle','ringmaster','shadow_demon','rubick','silencer','warlock','winter_wyvern','dazzle','venomancer']);
 const SOLAR_SUP_ONLY=HS(['omniknight','vengeful_spirit']);
+const VESSEL_CORE_OK=HS(['ember_spirit','earth_spirit','void_spirit']);
 /* Spirit Vessel / Essence Distiller */
 const VESSEL_H=HS(['rattletrap','earth_spirit','treant','bounty_hunter','hoodwink','ancient_apparition','grimstroke','dark_willow','witch_doctor','nyx_assassin','venomancer']);
 /* Барабаны или Меку (что-то одно) */
@@ -199,7 +200,7 @@ function rateOne(I,TC,G){
   if(co.length)C(-Math.min(1.1,.5*co.length),`Фармовые предметы на саппорте: ${co.map(nm).join(', ')}`);
  }
  if(core){
-  const so=inv.main.filter(k=>SUP_ONLY.has(k)&&k!=='tranquil_boots'&&k!=='arcane_boots');
+  const so=inv.main.filter(k=>SUP_ONLY.has(k)&&k!=='tranquil_boots'&&k!=='arcane_boots'&&!(k==='spirit_vessel'&&VESSEL_CORE_OK.has(hname)));
   const lim=pos===3?2:1;
   if(so.length>=lim)C(-Math.min(1,.4*so.length),`Саппортские предметы на кор-герое: ${so.map(nm).join(', ')}`);
  }
